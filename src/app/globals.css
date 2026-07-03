@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/* El modo oscuro se controla con la clase ".dark" en <html> (no solo con las
+   preferencias del sistema), para poder ofrecer los tres modos de tema
+   (claro / oscuro / automático) que pide la sección 3.9. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Color de marca: dorado cálido por defecto. Se sobreescribe en tiempo de
+     ejecución con el valor guardado en Configuración del negocio (sección
+     3.8: "se cambia en un solo sitio y se actualiza todo el sistema"). */
+  --marca-runtime: #e8b763;
+
+  --fondo: #faf9f7;
+  --superficie: #ffffff;
+  --superficie-vidrio: rgb(255 255 255 / 0.65);
+  --texto: #1c1917;
+  --texto-suave: #6b6560;
+  --borde: #e7e2db;
+  --borde-fuerte: #d6cfc4;
+
+  --exito: #16a34a;
+  --peligro: #dc2626;
+  --advertencia: #d97706;
+  --info: #2563eb;
+
+  /* Matiz propio de cada sección (tabla de la sección 3.3) */
+  --acento-tablero: var(--marca-runtime);
+  --acento-clientes: #3b82f6;
+  --acento-embudo: #6366f1;
+  --acento-agenda: #16a34a;
+  --acento-pagos: #10b981;
+  --acento-tareas: #ea580c;
+  --acento-completados: #15803d;
+  --acento-perdidos: #78716c;
+  --acento-archivados: #79716b;
+  --acento-paginas-agenda: #0d9488;
+  --acento-equipo: #0891b2;
+  --acento-comparte: var(--marca-runtime);
+  --acento-buscador: var(--marca-runtime);
+  --acento-ia: var(--marca-runtime);
+  --acento-admin: var(--marca-runtime);
+
+  --radio-tarjeta: 1rem;
+  --sombra-suave: 0 1px 2px rgb(28 25 23 / 0.06), 0 1px 1px rgb(28 25 23 / 0.04);
+  --sombra-elevada: 0 12px 24px -8px rgb(28 25 23 / 0.18), 0 4px 8px -4px rgb(28 25 23 / 0.08);
+}
+
+.dark {
+  --fondo: #16140f;
+  --superficie: #211e18;
+  --superficie-vidrio: rgb(33 30 24 / 0.65);
+  --texto: #f5f2ec;
+  --texto-suave: #b3aba0;
+  --borde: #37332a;
+  --borde-fuerte: #47412f;
+
+  --exito: #4ade80;
+  --peligro: #f87171;
+  --advertencia: #fbbf24;
+  --info: #60a5fa;
+
+  --sombra-suave: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 1px rgb(0 0 0 / 0.2);
+  --sombra-elevada: 0 16px 32px -8px rgb(0 0 0 / 0.5), 0 4px 8px -4px rgb(0 0 0 / 0.3);
+}
+
+@theme inline {
+  --color-marca: var(--marca-runtime);
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-superficie-vidrio: var(--superficie-vidrio);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-borde: var(--borde);
+  --color-borde-fuerte: var(--borde-fuerte);
+
+  --color-exito: var(--exito);
+  --color-peligro: var(--peligro);
+  --color-advertencia: var(--advertencia);
+  --color-info: var(--info);
+
+  --color-acento-tablero: var(--acento-tablero);
+  --color-acento-clientes: var(--acento-clientes);
+  --color-acento-embudo: var(--acento-embudo);
+  --color-acento-agenda: var(--acento-agenda);
+  --color-acento-pagos: var(--acento-pagos);
+  --color-acento-tareas: var(--acento-tareas);
+  --color-acento-completados: var(--acento-completados);
+  --color-acento-perdidos: var(--acento-perdidos);
+  --color-acento-archivados: var(--acento-archivados);
+  --color-acento-paginas-agenda: var(--acento-paginas-agenda);
+  --color-acento-equipo: var(--acento-equipo);
+  --color-acento-comparte: var(--acento-comparte);
+  --color-acento-buscador: var(--acento-buscador);
+  --color-acento-ia: var(--acento-ia);
+  --color-acento-admin: var(--acento-admin);
+
+  --radius-tarjeta: var(--radio-tarjeta);
+  --shadow-suave: var(--sombra-suave);
+  --shadow-elevada: var(--sombra-elevada);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  border-color: var(--borde);
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-size: 16px;
+  line-height: 1.5;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+/* Anillo de foco visible y consistente en todo lo interactivo (accesibilidad,
+   sección 3.6). Nunca se quita, solo se estiliza. */
+:focus-visible {
+  outline: 2px solid var(--marca-runtime);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Vidrio translúcido sobrio ("liquid glass"), para navegación, tarjetas del
+   embudo, modales y el panel del asistente de IA (sección 3.1). */
+.vidrio {
+  background: var(--superficie-vidrio);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--borde);
+}
+
+/* Área de toque cómoda en celular (≥44px) para todo lo clicable. */
+.area-toque {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--marca-runtime) 35%, transparent);
+}
+
+/* Nada que maree: si el usuario pidió menos movimiento, se lo damos. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Densidad cómoda/compacta (sección 3.16): "cómoda" es el espaciado normal
+   de arriba; "compacta" lo reduce con overrides globales sobre las mismas
+   clases de espaciado que ya usa toda la app — así el cambio es inmediato
+   en TODAS las pantallas sin tocar cada componente uno por uno. Se activa
+   con data-densidad="compacta" en <html> (ver ScriptTema.tsx). */
+[data-densidad="compacta"] .p-3 { padding: 0.5rem; }
+[data-densidad="compacta"] .p-4 { padding: 0.75rem; }
+[data-densidad="compacta"] .p-6 { padding: 1rem; }
+@media (min-width: 640px) {
+  [data-densidad="compacta"] .sm\:p-5 { padding: 0.875rem; }
+  [data-densidad="compacta"] .sm\:p-8 { padding: 1.25rem; }
+}
+[data-densidad="compacta"] .py-3\.5 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+[data-densidad="compacta"] .py-2\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+[data-densidad="compacta"] .py-3 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+[data-densidad="compacta"] .space-y-6 > * + * { margin-top: 1rem; }
+[data-densidad="compacta"] .space-y-5 > * + * { margin-top: 0.875rem; }
+[data-densidad="compacta"] .space-y-4 > * + * { margin-top: 0.625rem; }
+[data-densidad="compacta"] .space-y-3 > * + * { margin-top: 0.5rem; }
+[data-densidad="compacta"] .gap-4 { gap: 0.625rem; }
+
+/* Barra de scroll discreta (mejora visual menor, no crítica). */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--borde-fuerte);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

@@ -1,0 +1,44 @@
+# Dependencias
+/node_modules
+
+# Next.js
+/.next/
+/out/
+
+# Producción
+/build
+
+# Variables de entorno (NUNCA subir esto — solo .env.example va a GitHub)
+.env
+.env*.local
+
+# Base de datos local
+/prisma/dev.db
+/prisma/dev.db-journal
+*.db
+*.db-journal
+*.db.bak-*
+
+# Herramientas locales de este asistente (no es parte de la app)
+.claude/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor / SO
+.DS_Store
+*.pem
+.vscode/*
+!.vscode/extensions.json
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Cliente de Prisma generado (se regenera con "npx prisma generate")
+/src/generated/
+
+# Vercel
+.vercel
