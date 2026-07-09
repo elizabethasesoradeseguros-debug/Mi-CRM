@@ -20,17 +20,16 @@ datasource db {
 // Usuarios, roles y configuración
 // ---------------------------------------------------------------------------
 
-// Cuenta de acceso al CRM (admin, vendedor o solo-lectura).
 model Usuario {
   id                  String    @id @default(cuid())
   nombre              String
   correo              String    @unique
   contrasenaHash      String
-  rol                 String    @default("VENDEDOR") // ADMIN | VENDEDOR | LECTOR
+  rol                 String    @default("VENDEDOR")
   activo              Boolean   @default(true)
   avatarColor         String    @default("#e8b763")
-  temaPreferido       String    @default("automatico") // claro | oscuro | automatico
-  densidadVista       String    @default("comoda") // comoda | compacta
+  temaPreferido       String    @default("automatico")
+  densidadVista       String    @default("comoda")
   onboardingCompletado Boolean  @default(false)
   onboardingOmitido   Boolean   @default(false)
   metaMensualMonto    Float?
@@ -63,7 +62,6 @@ model Usuario {
   @@index([eliminadoEn])
 }
 
-// Datos del negocio, editables desde Configuración (una sola fila).
 model ConfiguracionNegocio {
   id                        String   @id @default(cuid())
   nombreNegocio             String   @default("Mi negocio")
@@ -84,7 +82,6 @@ model ConfiguracionNegocio {
   actualizadoEn             DateTime @updatedAt
 }
 
-// Etapas del embudo (configurables: agregar/renombrar/reordenar/archivar).
 model EtapaEmbudo {
   id         String    @id @default(cuid())
   nombre     String
@@ -97,7 +94,6 @@ model EtapaEmbudo {
   @@index([orden])
 }
 
-// Motivos de pérdida configurables (lista corta editable).
 model MotivoPerdida {
   id        String    @id @default(cuid())
   texto     String
@@ -106,7 +102,6 @@ model MotivoPerdida {
   clientes  Cliente[]
 }
 
-// Métodos de pago configurables.
 model MetodoPago {
   id        String  @id @default(cuid())
   nombre    String
@@ -138,20 +133,19 @@ model Empresa {
 model Cliente {
   id                  String    @id @default(cuid())
   nombreCompleto      String
-  telefono            String // formato internacional sin signos, ej. 5213312345678 (para WhatsApp)
-  telefonoDisplay     String // formato bonito, ej. +52 33 1234 5678
+  telefono            String
+  telefonoDisplay     String
   correo              String?
   puestoCargo         String?
 
-  // Comercial
-  origenCanal         String    @default("Manual") // Landing, Instagram, Facebook, Recomendado, Agenda <vendedor>, Manual...
+  origenCanal         String    @default("Manual")
   utmCanal            String?
-  estadoCartera       String    @default("ACTIVO") // ACTIVO | GANADO | PERDIDO | ARCHIVADO
+  estadoCartera       String    @default("ACTIVO")
   etapaId             String?
   etapa               EtapaEmbudo? @relation(fields: [etapaId], references: [id])
-  etapaCambiadaEn     DateTime  @default(now()) // para el badge "🕒 N días sin avanzar"
+  etapaCambiadaEn     DateTime  @default(now())
   valorEstimado       Float     @default(0)
-  temperatura         String    @default("TIBIO") // CALIENTE | TIBIO | FRIO
+  temperatura         String    @default("TIBIO")
   objecionPrincipal   String?
   proximaAccion       String?
   proximaAccionFecha  DateTime?
@@ -159,9 +153,8 @@ model Cliente {
   motivoPerdidaId     String?
   motivoPerdida       MotivoPerdida? @relation(fields: [motivoPerdidaId], references: [id])
   motivoPerdidaTexto  String?
-  estadoAnterior      String? // para "restaurar" desde Archivados: JSON simple {estadoCartera, etapaId}
+  estadoAnterior      String?
 
-  // Datos específicos del giro (seguros / asesoría financiera)
   tipoPoliza          String?
   beneficiarios       String?
   fechaCumpleanos     DateTime?
@@ -174,15 +167,12 @@ model Cliente {
   deteccionNecesidades String?
   notasGenerales      String?
 
-  // Empresa (opcional)
   empresaId           String?
   empresa             Empresa?  @relation(fields: [empresaId], references: [id])
 
-  // Dueño
   vendedorId          String
   vendedor            Usuario   @relation("VendedorDueno", fields: [vendedorId], references: [id])
 
-  // Duplicados / referidos
   duplicadoDeId        String?
   duplicadoDe           Cliente?  @relation("DuplicadoDe", fields: [duplicadoDeId], references: [id])
   duplicados            Cliente[] @relation("DuplicadoDe")
@@ -199,6 +189,9 @@ model Cliente {
   favoritoDe          ClienteFavorito[]
   recordatorios       Recordatorio[]
   reasignaciones      ReasignacionCliente[]
+  polizas             Poliza[]
+  perfil              PerfilCliente?
+  fechasImportantes   FechaImportante[]
 
   @@index([vendedorId])
   @@index([estadoCartera])
@@ -251,7 +244,7 @@ model Cita {
   id              String    @id @default(cuid())
   clienteId       String?
   cliente         Cliente?  @relation(fields: [clienteId], references: [id])
-  nombreInvitado   String? // si aún no existe como cliente al momento de agendar
+  nombreInvitado   String?
   telefonoInvitado String?
   correoInvitado   String?
   vendedorId      String
@@ -259,8 +252,8 @@ model Cita {
   titulo          String    @default("Llamada de asesoría")
   inicio          DateTime
   fin             DateTime
-  estado          String    @default("PROGRAMADA") // PROGRAMADA | CONFIRMADA | COMPLETADA | CANCELADA
-  origen          String    @default("Manual") // Manual, Landing, Agenda <vendedor>
+  estado          String    @default("PROGRAMADA")
+  origen          String    @default("Manual")
   googleEventId   String?
   googleMeetUrl   String?
   notas           String?
@@ -274,7 +267,6 @@ model Cita {
   @@index([eliminadoEn])
 }
 
-// Conexión OAuth de Google Calendar por vendedor (opcional).
 model GoogleConexion {
   id            String   @id @default(cuid())
   usuarioId     String   @unique
@@ -295,12 +287,14 @@ model Pago {
   id                String    @id @default(cuid())
   clienteId         String
   cliente           Cliente   @relation(fields: [clienteId], references: [id])
-  folio             Int // consecutivo calculado en la transacción al crear el pago (ver src/lib/pagos.ts)
+  polizaId          String?
+  poliza            Poliza?   @relation(fields: [polizaId], references: [id])
+  folio             Int
   monto             Float
   metodoId          String?
   metodo            MetodoPago? @relation(fields: [metodoId], references: [id])
-  metodoTexto       String // guarda el nombre por si el método se archiva después
-  estatus           String    @default("PENDIENTE") // PENDIENTE | PAGADO | VENCIDO
+  metodoTexto       String
+  estatus           String    @default("PENDIENTE")
   concepto          String?
   fechaPago         DateTime?
   fechaVencimiento  DateTime?
@@ -326,15 +320,17 @@ model Archivo {
   clienteId      String
   cliente        Cliente   @relation(fields: [clienteId], references: [id])
   nombreArchivo  String
-  etiqueta       String    @default("OTRO") // COMPROBANTE | CONTRATO | IDENTIFICACION | COTIZACION | OTRO
+  etiqueta       String    @default("OTRO")
   tipoMime       String
   tamanoBytes    Int
-  datosBase64    String? // guardado en la base si no hay almacenamiento externo configurado
-  urlExterna     String? // usado si BLOB_READ_WRITE_TOKEN está configurado
+  datosBase64    String?
+  urlExterna     String?
   subidoPorId    String
   subidoPor      Usuario   @relation("SubidoPor", fields: [subidoPorId], references: [id])
   creadoEn       DateTime  @default(now())
   eliminadoEn    DateTime?
+
+  polizas        Poliza[]
 
   @@index([clienteId])
   @@index([eliminadoEn])
@@ -348,9 +344,9 @@ model InteraccionTimeline {
   id          String   @id @default(cuid())
   clienteId   String
   cliente     Cliente  @relation(fields: [clienteId], references: [id])
-  tipo        String // LLAMADA | MENSAJE | CITA | PAGO | CAMBIO_ETAPA | CAMBIO_ESTADO | OBJECION | ARCHIVO | REASIGNACION | NOTA
+  tipo        String
   descripcion String
-  fecha       DateTime @default(now()) // editable por el usuario
+  fecha       DateTime @default(now())
   autorId     String
   autor       Usuario  @relation("AutorInteraccion", fields: [autorId], references: [id])
   creadoEn    DateTime @default(now())
@@ -362,8 +358,8 @@ model InteraccionTimeline {
 model PlantillaMensaje {
   id            String   @id @default(cuid())
   nombre        String
-  canal         String   @default("WHATSAPP") // WHATSAPP | CORREO
-  categoria     String // etapa, objecion, cierre, postventa, referidos...
+  canal         String   @default("WHATSAPP")
+  categoria     String
   asunto        String?
   cuerpo        String
   esFavorita    Boolean  @default(false)
@@ -397,8 +393,8 @@ model VistaGuardada {
   usuarioId   String
   usuario     Usuario  @relation(fields: [usuarioId], references: [id])
   nombre      String
-  pantalla    String // clientes | pagos | citas | completados | perdidos | archivados
-  filtrosJson String // JSON.stringify de los filtros activos
+  pantalla    String
+  filtrosJson String
   creadoEn    DateTime @default(now())
 
   @@index([usuarioId, pantalla])
@@ -427,13 +423,12 @@ model ReasignacionCliente {
   @@index([clienteId])
 }
 
-// Bitácora de auditoría: quién, qué, sobre qué, cuándo. Solo lectura desde la interfaz.
 model RegistroAuditoria {
   id           String   @id @default(cuid())
   usuarioId    String?
   usuario      Usuario? @relation(fields: [usuarioId], references: [id])
-  accion       String // creo | edito | borro | archivo | restauro | exporto | inicio_sesion | cambio_rol | reasigno | ...
-  entidadTipo  String // Cliente | Pago | Cita | Usuario | ...
+  accion       String
+  entidadTipo  String
   entidadId    String?
   detalle      String?
   ip           String?
@@ -444,7 +439,6 @@ model RegistroAuditoria {
   @@index([creadoEn])
 }
 
-// Intentos de inicio de sesión, para limitar fuerza bruta.
 model IntentoLogin {
   id        String   @id @default(cuid())
   correo    String
@@ -454,4 +448,96 @@ model IntentoLogin {
 
   @@index([correo, creadoEn])
   @@index([ip, creadoEn])
+}
+
+// ---------------------------------------------------------------------------
+// Aseguradoras, Pólizas y Comisiones
+// ---------------------------------------------------------------------------
+
+model Aseguradora {
+  id           String          @id @default(cuid())
+  nombre       String          @unique
+  activo       Boolean         @default(true)
+  polizas      Poliza[]
+  comisiones   ReglaComision[]
+  creadoEn     DateTime        @default(now())
+}
+
+model ReglaComision {
+  id             String      @id @default(cuid())
+  aseguradoraId  String
+  aseguradora    Aseguradora @relation(fields: [aseguradoraId], references: [id])
+  tipoSeguro     String
+  porcentaje     Float
+
+  @@unique([aseguradoraId, tipoSeguro])
+}
+
+model Poliza {
+  id                  String      @id @default(cuid())
+  clienteId           String
+  cliente             Cliente     @relation(fields: [clienteId], references: [id])
+
+  aseguradoraId       String
+  aseguradora         Aseguradora @relation(fields: [aseguradoraId], references: [id])
+  numeroPoliza        String
+  tipoSeguro          String
+
+  primaTotal          Float
+  formaPago           String
+  comisionPorcentaje  Float?
+  comisionMonto       Float?
+
+  fechaInicio         DateTime
+  fechaVencimiento    DateTime
+  estatus             String      @default("VIGENTE")
+
+  archivoId           String?
+  archivo             Archivo?    @relation(fields: [archivoId], references: [id])
+
+  pagos               Pago[]
+
+  creadoEn            DateTime    @default(now())
+  actualizadoEn       DateTime    @updatedAt
+  eliminadoEn         DateTime?
+
+  @@index([clienteId])
+  @@index([estatus])
+  @@index([fechaVencimiento])
+}
+
+// ---------------------------------------------------------------------------
+// Ficha personal del cliente y detección de necesidades
+// ---------------------------------------------------------------------------
+
+model PerfilCliente {
+  id                  String    @id @default(cuid())
+  clienteId           String    @unique
+  cliente             Cliente   @relation(fields: [clienteId], references: [id])
+
+  familia             String?
+  gustosPasatiempos   String?
+  preocupaciones      String?
+  metasVida           String?
+  propositoVida       String?
+  notasAdicionales    String?
+
+  guiaCompartida      String?
+  guiaGeneradaEn      DateTime?
+
+  actualizadoEn       DateTime  @updatedAt
+  creadoEn            DateTime  @default(now())
+}
+
+model FechaImportante {
+  id            String   @id @default(cuid())
+  clienteId     String
+  cliente       Cliente  @relation(fields: [clienteId], references: [id])
+  tipo          String
+  nombrePersona String?
+  fecha         DateTime
+  notas         String?
+
+  @@index([clienteId])
+  @@index([fecha])
 }
