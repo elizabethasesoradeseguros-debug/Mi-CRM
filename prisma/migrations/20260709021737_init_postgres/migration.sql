@@ -1,6 +1,6 @@
 -- CreateTable
 CREATE TABLE "Usuario" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "nombre" TEXT NOT NULL,
     "correo" TEXT NOT NULL,
     "contrasenaHash" TEXT NOT NULL,
@@ -11,20 +11,22 @@ CREATE TABLE "Usuario" (
     "densidadVista" TEXT NOT NULL DEFAULT 'comoda',
     "onboardingCompletado" BOOLEAN NOT NULL DEFAULT false,
     "onboardingOmitido" BOOLEAN NOT NULL DEFAULT false,
-    "metaMensualMonto" REAL,
+    "metaMensualMonto" DOUBLE PRECISION,
     "metaMensualClientes" INTEGER,
-    "comisionPorcentaje" REAL,
+    "comisionPorcentaje" DOUBLE PRECISION,
     "ligaAgendaSlug" TEXT,
     "ligaAgendaActiva" BOOLEAN NOT NULL DEFAULT true,
     "debeCambiarContrasena" BOOLEAN NOT NULL DEFAULT false,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "actualizadoEn" DATETIME NOT NULL,
-    "eliminadoEn" DATETIME
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "actualizadoEn" TIMESTAMP(3) NOT NULL,
+    "eliminadoEn" TIMESTAMP(3),
+
+    CONSTRAINT "Usuario_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "ConfiguracionNegocio" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "nombreNegocio" TEXT NOT NULL DEFAULT 'Mi negocio',
     "giroIndustria" TEXT NOT NULL DEFAULT 'Seguros y asesoría financiera',
     "colorMarca" TEXT NOT NULL DEFAULT '#e8b763',
@@ -34,44 +36,52 @@ CREATE TABLE "ConfiguracionNegocio" (
     "horarioInicio" TEXT NOT NULL DEFAULT '09:00',
     "horarioFin" TEXT NOT NULL DEFAULT '18:00',
     "duracionCitaMinutos" INTEGER NOT NULL DEFAULT 45,
-    "metaMensualMonto" REAL NOT NULL DEFAULT 500000,
+    "metaMensualMonto" DOUBLE PRECISION NOT NULL DEFAULT 500000,
     "metaMensualClientes" INTEGER NOT NULL DEFAULT 10,
     "umbralEstancamientoDias" INTEGER NOT NULL DEFAULT 7,
     "mensajeWhatsappTipo" TEXT NOT NULL DEFAULT 'Hola {nombre}, gracias por tu interés. ¿Te late si agendamos una llamada para platicarte cómo te puedo ayudar?',
-    "comisionGlobalPorcentaje" REAL,
+    "comisionGlobalPorcentaje" DOUBLE PRECISION,
     "whatsappNegocio" TEXT,
-    "actualizadoEn" DATETIME NOT NULL
+    "actualizadoEn" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "ConfiguracionNegocio_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "EtapaEmbudo" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "nombre" TEXT NOT NULL,
     "orden" INTEGER NOT NULL,
     "color" TEXT NOT NULL DEFAULT '#6366f1',
     "archivada" BOOLEAN NOT NULL DEFAULT false,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "EtapaEmbudo_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "MotivoPerdida" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "texto" TEXT NOT NULL,
     "orden" INTEGER NOT NULL DEFAULT 0,
-    "archivado" BOOLEAN NOT NULL DEFAULT false
+    "archivado" BOOLEAN NOT NULL DEFAULT false,
+
+    CONSTRAINT "MotivoPerdida_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "MetodoPago" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "nombre" TEXT NOT NULL,
     "orden" INTEGER NOT NULL DEFAULT 0,
-    "archivado" BOOLEAN NOT NULL DEFAULT false
+    "archivado" BOOLEAN NOT NULL DEFAULT false,
+
+    CONSTRAINT "MetodoPago_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "Empresa" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "nombre" TEXT NOT NULL,
     "giroIndustria" TEXT,
     "sitioWebORedes" TEXT,
@@ -79,13 +89,15 @@ CREATE TABLE "Empresa" (
     "tamanoEmpleados" TEXT,
     "rfc" TEXT,
     "notas" TEXT,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "eliminadoEn" DATETIME
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "eliminadoEn" TIMESTAMP(3),
+
+    CONSTRAINT "Empresa_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "Cliente" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "nombreCompleto" TEXT NOT NULL,
     "telefono" TEXT NOT NULL,
     "telefonoDisplay" TEXT NOT NULL,
@@ -95,129 +107,125 @@ CREATE TABLE "Cliente" (
     "utmCanal" TEXT,
     "estadoCartera" TEXT NOT NULL DEFAULT 'ACTIVO',
     "etapaId" TEXT,
-    "valorEstimado" REAL NOT NULL DEFAULT 0,
+    "etapaCambiadaEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "valorEstimado" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "temperatura" TEXT NOT NULL DEFAULT 'TIBIO',
     "objecionPrincipal" TEXT,
     "proximaAccion" TEXT,
-    "proximaAccionFecha" DATETIME,
-    "fechaUltimoContacto" DATETIME,
+    "proximaAccionFecha" TIMESTAMP(3),
+    "fechaUltimoContacto" TIMESTAMP(3),
     "motivoPerdidaId" TEXT,
     "motivoPerdidaTexto" TEXT,
     "estadoAnterior" TEXT,
     "tipoPoliza" TEXT,
     "beneficiarios" TEXT,
-    "fechaCumpleanos" DATETIME,
-    "fechaRenovacion" DATETIME,
-    "presupuesto" REAL,
+    "fechaCumpleanos" TIMESTAMP(3),
+    "fechaRenovacion" TIMESTAMP(3),
+    "presupuesto" DOUBLE PRECISION,
     "vehiculoModelo" TEXT,
     "documentosRecibidos" TEXT,
     "zonaUbicacion" TEXT,
-    "ultimaCompra" DATETIME,
+    "ultimaCompra" TIMESTAMP(3),
     "deteccionNecesidades" TEXT,
     "notasGenerales" TEXT,
     "empresaId" TEXT,
     "vendedorId" TEXT NOT NULL,
     "duplicadoDeId" TEXT,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "actualizadoEn" DATETIME NOT NULL,
-    "eliminadoEn" DATETIME,
-    CONSTRAINT "Cliente_etapaId_fkey" FOREIGN KEY ("etapaId") REFERENCES "EtapaEmbudo" ("id") ON DELETE SET NULL ON UPDATE CASCADE,
-    CONSTRAINT "Cliente_motivoPerdidaId_fkey" FOREIGN KEY ("motivoPerdidaId") REFERENCES "MotivoPerdida" ("id") ON DELETE SET NULL ON UPDATE CASCADE,
-    CONSTRAINT "Cliente_empresaId_fkey" FOREIGN KEY ("empresaId") REFERENCES "Empresa" ("id") ON DELETE SET NULL ON UPDATE CASCADE,
-    CONSTRAINT "Cliente_vendedorId_fkey" FOREIGN KEY ("vendedorId") REFERENCES "Usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT "Cliente_duplicadoDeId_fkey" FOREIGN KEY ("duplicadoDeId") REFERENCES "Cliente" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "actualizadoEn" TIMESTAMP(3) NOT NULL,
+    "eliminadoEn" TIMESTAMP(3),
+
+    CONSTRAINT "Cliente_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "Etiqueta" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "nombre" TEXT NOT NULL,
     "color" TEXT NOT NULL DEFAULT '#e8b763',
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "Etiqueta_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "ClienteEtiqueta" (
     "clienteId" TEXT NOT NULL,
     "etiquetaId" TEXT NOT NULL,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    PRIMARY KEY ("clienteId", "etiquetaId"),
-    CONSTRAINT "ClienteEtiqueta_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT "ClienteEtiqueta_etiquetaId_fkey" FOREIGN KEY ("etiquetaId") REFERENCES "Etiqueta" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+    CONSTRAINT "ClienteEtiqueta_pkey" PRIMARY KEY ("clienteId","etiquetaId")
 );
 
 -- CreateTable
 CREATE TABLE "ClienteFavorito" (
     "usuarioId" TEXT NOT NULL,
     "clienteId" TEXT NOT NULL,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    PRIMARY KEY ("usuarioId", "clienteId"),
-    CONSTRAINT "ClienteFavorito_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES "Usuario" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT "ClienteFavorito_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+    CONSTRAINT "ClienteFavorito_pkey" PRIMARY KEY ("usuarioId","clienteId")
 );
 
 -- CreateTable
 CREATE TABLE "Cita" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "clienteId" TEXT,
     "nombreInvitado" TEXT,
     "telefonoInvitado" TEXT,
     "correoInvitado" TEXT,
     "vendedorId" TEXT NOT NULL,
     "titulo" TEXT NOT NULL DEFAULT 'Llamada de asesoría',
-    "inicio" DATETIME NOT NULL,
-    "fin" DATETIME NOT NULL,
+    "inicio" TIMESTAMP(3) NOT NULL,
+    "fin" TIMESTAMP(3) NOT NULL,
     "estado" TEXT NOT NULL DEFAULT 'PROGRAMADA',
     "origen" TEXT NOT NULL DEFAULT 'Manual',
     "googleEventId" TEXT,
     "googleMeetUrl" TEXT,
     "notas" TEXT,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "actualizadoEn" DATETIME NOT NULL,
-    "eliminadoEn" DATETIME,
-    CONSTRAINT "Cita_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente" ("id") ON DELETE SET NULL ON UPDATE CASCADE,
-    CONSTRAINT "Cita_vendedorId_fkey" FOREIGN KEY ("vendedorId") REFERENCES "Usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "actualizadoEn" TIMESTAMP(3) NOT NULL,
+    "eliminadoEn" TIMESTAMP(3),
+
+    CONSTRAINT "Cita_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "GoogleConexion" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "usuarioId" TEXT NOT NULL,
     "accessToken" TEXT NOT NULL,
     "refreshToken" TEXT NOT NULL,
-    "expiraEn" DATETIME NOT NULL,
+    "expiraEn" TIMESTAMP(3) NOT NULL,
     "correoGoogle" TEXT,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "actualizadoEn" DATETIME NOT NULL,
-    CONSTRAINT "GoogleConexion_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES "Usuario" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "actualizadoEn" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "GoogleConexion_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "Pago" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "clienteId" TEXT NOT NULL,
     "folio" INTEGER NOT NULL,
-    "monto" REAL NOT NULL,
+    "monto" DOUBLE PRECISION NOT NULL,
     "metodoId" TEXT,
     "metodoTexto" TEXT NOT NULL,
     "estatus" TEXT NOT NULL DEFAULT 'PENDIENTE',
     "concepto" TEXT,
-    "fechaPago" DATETIME,
-    "fechaVencimiento" DATETIME,
+    "fechaPago" TIMESTAMP(3),
+    "fechaVencimiento" TIMESTAMP(3),
     "registradoPorId" TEXT NOT NULL,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "actualizadoEn" DATETIME NOT NULL,
-    "eliminadoEn" DATETIME,
-    CONSTRAINT "Pago_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT "Pago_metodoId_fkey" FOREIGN KEY ("metodoId") REFERENCES "MetodoPago" ("id") ON DELETE SET NULL ON UPDATE CASCADE,
-    CONSTRAINT "Pago_registradoPorId_fkey" FOREIGN KEY ("registradoPorId") REFERENCES "Usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "actualizadoEn" TIMESTAMP(3) NOT NULL,
+    "eliminadoEn" TIMESTAMP(3),
+
+    CONSTRAINT "Pago_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "Archivo" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "clienteId" TEXT NOT NULL,
     "nombreArchivo" TEXT NOT NULL,
     "etiqueta" TEXT NOT NULL DEFAULT 'OTRO',
@@ -226,28 +234,28 @@ CREATE TABLE "Archivo" (
     "datosBase64" TEXT,
     "urlExterna" TEXT,
     "subidoPorId" TEXT NOT NULL,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "eliminadoEn" DATETIME,
-    CONSTRAINT "Archivo_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT "Archivo_subidoPorId_fkey" FOREIGN KEY ("subidoPorId") REFERENCES "Usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "eliminadoEn" TIMESTAMP(3),
+
+    CONSTRAINT "Archivo_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "InteraccionTimeline" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "clienteId" TEXT NOT NULL,
     "tipo" TEXT NOT NULL,
     "descripcion" TEXT NOT NULL,
-    "fecha" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "fecha" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "autorId" TEXT NOT NULL,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "InteraccionTimeline_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT "InteraccionTimeline_autorId_fkey" FOREIGN KEY ("autorId") REFERENCES "Usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "InteraccionTimeline_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "PlantillaMensaje" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "nombre" TEXT NOT NULL,
     "canal" TEXT NOT NULL DEFAULT 'WHATSAPP',
     "categoria" TEXT NOT NULL,
@@ -256,77 +264,82 @@ CREATE TABLE "PlantillaMensaje" (
     "esFavorita" BOOLEAN NOT NULL DEFAULT false,
     "esDelSistema" BOOLEAN NOT NULL DEFAULT false,
     "creadaPorId" TEXT,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "actualizadoEn" DATETIME NOT NULL,
-    CONSTRAINT "PlantillaMensaje_creadaPorId_fkey" FOREIGN KEY ("creadaPorId") REFERENCES "Usuario" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "actualizadoEn" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "PlantillaMensaje_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "Recordatorio" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "usuarioId" TEXT NOT NULL,
     "clienteId" TEXT,
     "texto" TEXT NOT NULL,
-    "fechaHora" DATETIME NOT NULL,
+    "fechaHora" TIMESTAMP(3) NOT NULL,
     "completado" BOOLEAN NOT NULL DEFAULT false,
-    "pospuestoHasta" DATETIME,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "Recordatorio_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES "Usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT "Recordatorio_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+    "pospuestoHasta" TIMESTAMP(3),
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "Recordatorio_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "VistaGuardada" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "usuarioId" TEXT NOT NULL,
     "nombre" TEXT NOT NULL,
     "pantalla" TEXT NOT NULL,
     "filtrosJson" TEXT NOT NULL,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "VistaGuardada_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES "Usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "VistaGuardada_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "ColumnasPreferencia" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "usuarioId" TEXT NOT NULL,
     "pantalla" TEXT NOT NULL,
     "columnasJson" TEXT NOT NULL,
-    CONSTRAINT "ColumnasPreferencia_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES "Usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+
+    CONSTRAINT "ColumnasPreferencia_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "ReasignacionCliente" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "clienteId" TEXT NOT NULL,
     "desdeId" TEXT,
     "haciaId" TEXT NOT NULL,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "ReasignacionCliente_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT "ReasignacionCliente_desdeId_fkey" FOREIGN KEY ("desdeId") REFERENCES "Usuario" ("id") ON DELETE SET NULL ON UPDATE CASCADE,
-    CONSTRAINT "ReasignacionCliente_haciaId_fkey" FOREIGN KEY ("haciaId") REFERENCES "Usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ReasignacionCliente_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "RegistroAuditoria" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "usuarioId" TEXT,
     "accion" TEXT NOT NULL,
     "entidadTipo" TEXT NOT NULL,
     "entidadId" TEXT,
     "detalle" TEXT,
     "ip" TEXT,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "RegistroAuditoria_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES "Usuario" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "RegistroAuditoria_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "IntentoLogin" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "correo" TEXT NOT NULL,
     "ip" TEXT,
     "exitoso" BOOLEAN NOT NULL,
-    "creadoEn" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    "creadoEn" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "IntentoLogin_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
@@ -466,3 +479,87 @@ CREATE INDEX "IntentoLogin_correo_creadoEn_idx" ON "IntentoLogin"("correo", "cre
 
 -- CreateIndex
 CREATE INDEX "IntentoLogin_ip_creadoEn_idx" ON "IntentoLogin"("ip", "creadoEn");
+
+-- AddForeignKey
+ALTER TABLE "Cliente" ADD CONSTRAINT "Cliente_etapaId_fkey" FOREIGN KEY ("etapaId") REFERENCES "EtapaEmbudo"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Cliente" ADD CONSTRAINT "Cliente_motivoPerdidaId_fkey" FOREIGN KEY ("motivoPerdidaId") REFERENCES "MotivoPerdida"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Cliente" ADD CONSTRAINT "Cliente_empresaId_fkey" FOREIGN KEY ("empresaId") REFERENCES "Empresa"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Cliente" ADD CONSTRAINT "Cliente_vendedorId_fkey" FOREIGN KEY ("vendedorId") REFERENCES "Usuario"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Cliente" ADD CONSTRAINT "Cliente_duplicadoDeId_fkey" FOREIGN KEY ("duplicadoDeId") REFERENCES "Cliente"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ClienteEtiqueta" ADD CONSTRAINT "ClienteEtiqueta_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ClienteEtiqueta" ADD CONSTRAINT "ClienteEtiqueta_etiquetaId_fkey" FOREIGN KEY ("etiquetaId") REFERENCES "Etiqueta"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ClienteFavorito" ADD CONSTRAINT "ClienteFavorito_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES "Usuario"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ClienteFavorito" ADD CONSTRAINT "ClienteFavorito_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Cita" ADD CONSTRAINT "Cita_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Cita" ADD CONSTRAINT "Cita_vendedorId_fkey" FOREIGN KEY ("vendedorId") REFERENCES "Usuario"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "GoogleConexion" ADD CONSTRAINT "GoogleConexion_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES "Usuario"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Pago" ADD CONSTRAINT "Pago_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Pago" ADD CONSTRAINT "Pago_metodoId_fkey" FOREIGN KEY ("metodoId") REFERENCES "MetodoPago"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Pago" ADD CONSTRAINT "Pago_registradoPorId_fkey" FOREIGN KEY ("registradoPorId") REFERENCES "Usuario"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Archivo" ADD CONSTRAINT "Archivo_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Archivo" ADD CONSTRAINT "Archivo_subidoPorId_fkey" FOREIGN KEY ("subidoPorId") REFERENCES "Usuario"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "InteraccionTimeline" ADD CONSTRAINT "InteraccionTimeline_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "InteraccionTimeline" ADD CONSTRAINT "InteraccionTimeline_autorId_fkey" FOREIGN KEY ("autorId") REFERENCES "Usuario"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "PlantillaMensaje" ADD CONSTRAINT "PlantillaMensaje_creadaPorId_fkey" FOREIGN KEY ("creadaPorId") REFERENCES "Usuario"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Recordatorio" ADD CONSTRAINT "Recordatorio_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES "Usuario"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Recordatorio" ADD CONSTRAINT "Recordatorio_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "VistaGuardada" ADD CONSTRAINT "VistaGuardada_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES "Usuario"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ColumnasPreferencia" ADD CONSTRAINT "ColumnasPreferencia_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES "Usuario"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ReasignacionCliente" ADD CONSTRAINT "ReasignacionCliente_clienteId_fkey" FOREIGN KEY ("clienteId") REFERENCES "Cliente"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ReasignacionCliente" ADD CONSTRAINT "ReasignacionCliente_desdeId_fkey" FOREIGN KEY ("desdeId") REFERENCES "Usuario"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ReasignacionCliente" ADD CONSTRAINT "ReasignacionCliente_haciaId_fkey" FOREIGN KEY ("haciaId") REFERENCES "Usuario"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "RegistroAuditoria" ADD CONSTRAINT "RegistroAuditoria_usuarioId_fkey" FOREIGN KEY ("usuarioId") REFERENCES "Usuario"("id") ON DELETE SET NULL ON UPDATE CASCADE;
